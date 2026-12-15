@@ -18,7 +18,7 @@ const products = productsData as unknown as Product[]
 /** Count of products.json items whose category value maps to each main id. */
 const EXPECTED_CATEGORY_COUNTS: Record<string, number> = {
   benches: 6,
-  'dining-chairs': 11,
+  'dining-chairs': 31,
   lounges: 5,
   sofas: 4,
   stools: 5,
@@ -37,9 +37,9 @@ describe('categoryNavigation — taxonomy integrity', () => {
     ])
   })
 
-  it('counts every one of the 36 products exactly once per category', () => {
+  it('counts every one of the 56 products exactly once per category', () => {
     const total = MAIN_CATEGORIES.reduce((sum, c) => sum + c.productCount, 0)
-    expect(total).toBe(36)
+    expect(total).toBe(56)
     for (const category of MAIN_CATEGORIES) {
       expect(category.productCount).toBe(EXPECTED_CATEGORY_COUNTS[category.slug])
     }

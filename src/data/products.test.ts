@@ -5,22 +5,22 @@ import type { Product } from '@/types/product'
 const products = productsData as unknown as Product[]
 
 describe('Product Catalogue Data Integrity', () => {
-  it('contains exactly 36 discovered products', () => {
-    expect(products).toHaveLength(36)
+  it('contains exactly 56 discovered products', () => {
+    expect(products).toHaveLength(56)
   })
 
   it('every product has unique id and slug', () => {
     const ids = products.map((p) => p.id)
     const slugs = products.map((p) => p.slug)
-    expect(new Set(ids).size).toBe(36)
-    expect(new Set(slugs).size).toBe(36)
+    expect(new Set(ids).size).toBe(56)
+    expect(new Set(slugs).size).toBe(56)
   })
 
-  it('exactly 27 products have numeric prices and 9 have price on-request', () => {
+  it('exactly 47 products have numeric prices and 9 have price on-request', () => {
     const priced = products.filter((p) => p.priceStatus === 'available')
     const onRequest = products.filter((p) => p.priceStatus === 'on-request')
 
-    expect(priced).toHaveLength(27)
+    expect(priced).toHaveLength(47)
     expect(onRequest).toHaveLength(9)
 
     for (const p of priced) {
@@ -59,19 +59,19 @@ describe('Product Catalogue Data Integrity', () => {
 
       for (const imgPath of product.images) {
         expect(imgPath.startsWith('/images/products/')).toBe(true)
-        expect(/\.(jpg|jpeg|png|webp)$/i.test(imgPath)).toBe(true)
+        expect(/\.(jpg|jpeg|png|webp|svg)$/i.test(imgPath)).toBe(true)
       }
     }
 
-    expect(totalImages).toBe(173)
+    expect(totalImages).toBe(253)
   })
 
-  it('all 31 products with non-empty source files have descriptions, features, and specs', () => {
+  it('all 51 products with non-empty source files have descriptions, features, and specs', () => {
     const populated = products.filter(
       (p) => !p.dataCompleteness.warnings.some((w) => w.includes('empty (0 bytes)'))
     )
 
-    expect(populated).toHaveLength(31)
+    expect(populated).toHaveLength(51)
 
     for (const p of populated) {
       expect(p.shortDescription).toBeTruthy()
