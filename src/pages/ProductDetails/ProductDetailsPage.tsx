@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useProducts } from '@/hooks/useProducts'
 import { Breadcrumb } from '@/components/catalog/CatalogChrome'
@@ -9,6 +9,7 @@ import WhatsAppButton from '@/components/product/WhatsAppButton'
 import AddToCartButton from '@/components/cart/AddToCartButton'
 import QuantitySelector from '@/components/cart/QuantitySelector'
 import { MAIN_CATEGORIES } from '@/data/categoryNavigation'
+import { formatPrice } from '@/lib/price'
 
 /**
  * Product detail page — gallery beside information on desktop,
@@ -21,6 +22,35 @@ export default function ProductDetailsPage() {
   const products = useProducts()
   const [selectedQuantity, setSelectedQuantity] = useState({ slug, value: 1 })
   const quantity = selectedQuantity.slug === slug ? selectedQuantity.value : 1
+  const buyActionsRef = useRef<HTMLDivElement>(null)
+  const [showStickyBar, setShowStickyBar] = useState(false)
+
+  // Sticky buy bar: once the visitor scrolls into the page and the main
+  // Add to Cart block is off screen, keep price + Add to Cart fixed at the
+  // bottom so it never scrolls away. It hides again when the main block is
+  // back in view or the footer arrives, so nothing gets covered.
+  useEffect(() => {
+    const update = () => {
+      const buyBlock = buyActionsRef.current
+      if (!buyBlock) {
+        setShowStickyBar(false)
+        return
+      }
+      const rect = buyBlock.getBoundingClientRect()
+      const buyBlockVisible = rect.bottom > 0 && rect.top < window.innerHeight
+      const footer = document.querySelector('footer')
+      const footerArrived =
+        footer !== null && footer.getBoundingClientRect().top < window.innerHeight - 80
+      setShowStickyBar(window.scrollY > 240 && !buyBlockVisible && !footerArrived)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [slug])
 
   const product = products.find((p) => p.slug === slug)
 
@@ -153,7 +183,7 @@ export default function ProductDetailsPage() {
         {/* Information + enquiry */}
         <div>
           <ProductInformation product={product} />
-          <div className="mt-8 border-t border-line pt-8">
+          <div ref={buyActionsRef} className="mt-8 border-t border-line pt-8">
             <div className="flex flex-wrap items-center gap-3">
               <QuantitySelector
                 value={quantity}
@@ -186,6 +216,45 @@ export default function ProductDetailsPage() {
       {related.length > 0 && (
         <RelatedProducts heading={`More ${category?.name.toLowerCase() ?? 'pieces'}`} products={related} />
       )}
+
+      {/* Spacer so the sticky bar never covers the end of the page */}
+      <div aria-hidden="true" className="h-24" />
+
+      {/* Sticky buy bar — fixed at the bottom while scrolling */}
+      <div
+        inert={!showStickyBar}
+        aria-hidden={!showStickyBar}
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/97 shadow-[0_-8px_24px_rgb(37_37_34/10%)] backdrop-blur-sm transition-transform duration-300 ${
+          showStickyBar ? 'translate-y-0' : 'pointer-events-none translate-y-full'
+        }`}
+      >
+        <div className="wrap flex items-center gap-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="min-w-0 flex-1">
+            <p className="hidden truncate text-sm font-medium text-ink sm:block">{product.name}</p>
+            <p className="font-display text-base font-bold tracking-tight text-ink">
+              {formatPrice(product.price, product.priceUnit)}
+            </p>
+          </div>
+          <div className="hidden md:block">
+            <QuantitySelector
+              value={quantity}
+              onChange={(value) => setSelectedQuantity({ slug, value })}
+              label={`Quantity for ${product.name}`}
+            />
+          </div>
+          <AddToCartButton product={product} quantity={quantity} className="shrink-0" />
+          <div className="hidden lg:block">
+            <WhatsAppButton
+              productName={product.name}
+              productSlug={product.slug}
+              category={product.category}
+              productPrice={product.price}
+              priceUnit={product.priceUnit}
+              size="sm"
+            />
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
