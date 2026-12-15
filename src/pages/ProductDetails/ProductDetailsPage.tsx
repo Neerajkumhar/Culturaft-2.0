@@ -25,10 +25,14 @@ export default function ProductDetailsPage() {
   const buyActionsRef = useRef<HTMLDivElement>(null)
   const [showStickyBar, setShowStickyBar] = useState(false)
 
-  // Sticky buy bar: once the visitor scrolls into the page and the main
-  // Add to Cart block is off screen, keep price + Add to Cart fixed at the
-  // bottom so it never scrolls away. It hides again when the main block is
-  // back in view or the footer arrives, so nothing gets covered.
+  // Sticky buy bar: once the visitor scrolls into the page, keep price +
+  // Add to Cart fixed at the bottom so it never scrolls away. It hides only
+  // while the main Add to Cart block is fully visible above the bar, or once
+  // the footer fills most of the viewport, so nothing gets covered.
+  // Note: hiding whenever any part of the main block is on screen (the old
+  // rule) left no visible window on products with long specifications -
+  // the main block stayed partly on screen until the footer arrived, so
+  // the bar never appeared there.
   useEffect(() => {
     const update = () => {
       const buyBlock = buyActionsRef.current
@@ -37,11 +41,15 @@ export default function ProductDetailsPage() {
         return
       }
       const rect = buyBlock.getBoundingClientRect()
-      const buyBlockVisible = rect.bottom > 0 && rect.top < window.innerHeight
+      const barZoneTop = window.innerHeight - 96
+      const buyBlockFullyVisible = rect.top >= 0 && rect.bottom <= barZoneTop
+      const buyBlockInBarZone = rect.top < window.innerHeight && rect.bottom > barZoneTop && rect.top > 0
       const footer = document.querySelector('footer')
       const footerArrived =
-        footer !== null && footer.getBoundingClientRect().top < window.innerHeight - 80
-      setShowStickyBar(window.scrollY > 240 && !buyBlockVisible && !footerArrived)
+        footer !== null && footer.getBoundingClientRect().top < window.innerHeight * 0.55
+      setShowStickyBar(
+        window.scrollY > 240 && !buyBlockFullyVisible && !buyBlockInBarZone && !footerArrived
+      )
     }
     update()
     window.addEventListener('scroll', update, { passive: true })
