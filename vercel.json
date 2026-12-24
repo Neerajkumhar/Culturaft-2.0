@@ -1,38 +1,6 @@
 {
   "rewrites": [
     {
-      "source": "/favicon.ico",
-      "destination": "/favicon.svg"
-    },
-    {
-      "source": "/favicon-16x16.png",
-      "destination": "/favicon.svg"
-    },
-    {
-      "source": "/favicon-32x32.png",
-      "destination": "/favicon.svg"
-    },
-    {
-      "source": "/favicon-48x48.png",
-      "destination": "/favicon.svg"
-    },
-    {
-      "source": "/apple-touch-icon.png",
-      "destination": "/favicon.svg"
-    },
-    {
-      "source": "/icon-192.png",
-      "destination": "/favicon.svg"
-    },
-    {
-      "source": "/icon-512.png",
-      "destination": "/favicon.svg"
-    },
-    {
-      "source": "/icon-maskable-512.png",
-      "destination": "/favicon.svg"
-    },
-    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
