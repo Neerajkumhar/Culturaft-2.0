@@ -4,6 +4,7 @@ import { FeaturedCollection } from '@/components/home/FeaturedCollection'
 import { CraftsmanshipSection } from '@/components/home/CraftsmanshipSection'
 import { CollectionSpotlight } from '@/components/home/CollectionSpotlight'
 import { FinalCTA } from '@/components/home/FinalCTA'
+import { SectionBanner } from '@/components/home/SectionBanner'
 
 /**
  * Homepage — editorial sections told entirely through real catalogue
@@ -16,9 +17,12 @@ export default function HomePage() {
     <>
       <PromoBanner />
       <CategoryShowcase />
+      <SectionBanner banner="homeDecor" />
       <FeaturedCollection />
+      <SectionBanner banner="bunai" />
       <CraftsmanshipSection />
       <CollectionSpotlight />
+      <SectionBanner banner="patio" />
       <FinalCTA />
     </>
   )
