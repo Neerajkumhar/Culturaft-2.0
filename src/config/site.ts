@@ -10,8 +10,9 @@ export const HOME_BANNER = {
 } as const
 
 /**
- * Homepage hero slider banners, in display order. The second banner is
- * served as SVG-wrapped WebP (banner-2-*.svg) at the same 2560x533 size.
+ * Homepage hero slider banners, in display order. Campaign artwork
+ * (banner-2, Home Decor, Bunai, Patio) is served as SVG-wrapped WebP
+ * at the same 2560x533 size as the first banner.
  */
 export const HOME_BANNERS = [
   {
@@ -28,15 +29,7 @@ export const HOME_BANNERS = [
       { src: '/images/banners/banner-2-2560.svg', width: 2560 },
     ],
   },
-] as const
-
-/**
- * Campaign banners placed between homepage sections, keyed by section.
- * Artwork supplied by Neeraj (Dec 2026), served as SVG-wrapped WebP
- * at the same 2560x533 size as the hero banners.
- */
-export const SECTION_BANNERS = {
-  homeDecor: {
+  {
     alt: 'CULTURAFT Jodhpur - The Colour of Craft. Hand-painted bowls and paper mache decor. Explore home decor',
     href: '/shop',
     svg: [
@@ -44,7 +37,7 @@ export const SECTION_BANNERS = {
       { src: '/images/banners/banner-home-decor-2560.svg', width: 2560 },
     ],
   },
-  bunai: {
+  {
     alt: 'CULTURAFT - Handwoven Benches. Solid wood, natural rope, made in Jodhpur. Shop the collection',
     href: '/category/benches',
     svg: [
@@ -52,7 +45,7 @@ export const SECTION_BANNERS = {
       { src: '/images/banners/banner-bunai-2560.svg', width: 2560 },
     ],
   },
-  patio: {
+  {
     alt: 'CULTURAFT - Outdoor Living. Rope lounge sets for slow afternoons. Shop now',
     href: '/category/sofas',
     svg: [
@@ -60,7 +53,7 @@ export const SECTION_BANNERS = {
       { src: '/images/banners/banner-patio-2560.svg', width: 2560 },
     ],
   },
-} as const
+] as const
 
 export function toSrcSet(
   sources: readonly { src: string; width: number }[],
